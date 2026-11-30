@@ -1,0 +1,30 @@
+[package]
+name = "inkwell"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.84"
+description = "A lightweight AI writing assistant (bring your own API key). Web server or desktop app."
+
+[features]
+default = []
+# Build a native desktop window (WebView) instead of a web server:
+#   cargo run --release --features desktop
+desktop = ["dep:wry", "dep:tao", "dep:muda"]
+
+[dependencies]
+axum = "0.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+wry = { version = "0.47", optional = true }
+tao = { version = "0.30", optional = true }
+muda = { version = "0.15", optional = true }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

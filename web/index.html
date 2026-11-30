@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inkwell Write</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2b46'/%3E%3Cpath d='M10 22l8-12 4 3-8 12-5 1z' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M10 22l8-12 4 3-8 12-5 1z" fill="#fff"/></svg>
+      <span class="brand-name">Inkwell</span>
+    </div>
+    <nav class="tabs">
+      <span class="tab active">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5-4-4L4 16v4zm13.7-13.7 1.4-1.4a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4l-1.4 1.4-3-3z" fill="currentColor"/></svg>
+        Write
+      </span>
+    </nav>
+    <div class="top-actions">
+      <span id="modelBadge" class="model-badge" hidden></span>
+      <button id="openSettings" class="icon-btn" title="AI settings" aria-label="AI settings">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.8a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.8c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5L19.4 13zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="card">
+      <div class="toolbar">
+        <div class="toolbar-half left">
+          <span class="pane-title">Your text</span>
+        </div>
+        <div class="toolbar-half right">
+          <div class="dropdown" id="langDropdown">
+            <button class="dd-btn" id="langBtn" aria-haspopup="listbox">
+              <span id="langLabel">Detect language</span>
+              <svg class="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <div class="dd-menu" id="langMenu" role="listbox"></div>
+          </div>
+          <div class="dropdown" id="styleDropdown">
+            <button class="dd-btn" id="styleBtn" aria-haspopup="listbox">
+              <svg class="ico" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h14v3h-2V6h-4v12h2v2H9v-2h2V6H7v1H5z"/></svg>
+              <span id="styleLabel">Styles &amp; tones</span>
+              <svg class="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <div class="dd-menu wide" id="styleMenu" role="listbox"></div>
+          </div>
+          <label class="switch" title="Highlight what changed">
+            <input type="checkbox" id="showChanges" checked>
+            <span class="slider"></span>
+            <span class="switch-label">Show changes</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="panes">
+        <div class="pane input-pane">
+          <textarea id="input" spellcheck="false" placeholder="Type or paste text to see ideas for improvement." maxlength="10000"></textarea>
+          <button id="clearBtn" class="icon-btn clear" title="Delete text" aria-label="Delete text" hidden>
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </button>
+          <div class="pane-footer">
+            <div class="foot-left">
+              <button id="undoBtn" class="icon-btn small" title="Undo" aria-label="Undo" disabled>
+                <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </div>
+            <span id="counter" class="counter">0 / 10,000</span>
+          </div>
+        </div>
+
+        <div class="pane output-pane">
+          <div id="output" class="output" aria-live="polite"></div>
+          <div id="empty" class="empty">
+            <div class="empty-inner">
+              <p id="emptyText">Improved text will appear here.</p>
+              <button id="setupBtn" class="btn primary" hidden>Connect your AI model</button>
+            </div>
+          </div>
+          <div id="loading" class="loading" hidden><span></span><span></span><span></span></div>
+          <div class="pane-footer">
+            <div class="foot-left">
+              <span id="changes" class="changes"></span>
+            </div>
+            <div class="foot-right">
+              <button id="acceptBtn" class="btn ghost" title="Replace your text with the improved version" disabled>
+                <svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                Accept all
+              </button>
+              <button id="copyBtn" class="icon-btn" title="Copy to clipboard" aria-label="Copy to clipboard" disabled>
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <p class="hint">Click any word in the improved text to see alternatives.</p>
+  </main>
+
+  <!-- Alternatives popover -->
+  <div id="popover" class="popover" hidden>
+    <div class="pop-section">
+      <div class="pop-title">Alternatives</div>
+      <div id="popWords" class="pop-list"></div>
+    </div>
+    <div class="pop-section">
+      <div class="pop-title">Rephrase sentence</div>
+      <div id="popSentences" class="pop-list"></div>
+    </div>
+  </div>
+
+  <!-- Settings dialog -->
+  <dialog id="settings" class="settings">
+    <form method="dialog" id="settingsForm">
+      <h2>Connect your AI model</h2>
+      <p class="muted">Your API key is stored only in this browser and is sent with each request to the AI provider you choose.</p>
+
+      <label class="field">
+        <span>Provider</span>
+        <select id="sProvider"></select>
+      </label>
+      <label class="field" id="sBaseWrap" hidden>
+        <span>Base URL (OpenAI-compatible)</span>
+        <input id="sBase" type="url" placeholder="https://your-endpoint/v1">
+      </label>
+      <label class="field" id="sKeyWrap">
+        <span>API key</span>
+        <div class="key-row">
+          <input id="sKey" type="password" autocomplete="off" placeholder="Paste your API key">
+          <button type="button" id="sKeyToggle" class="btn ghost small">Show</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>Model</span>
+        <input id="sModel" type="text" placeholder="Model ID" list="sModelList">
+        <datalist id="sModelList"></datalist>
+      </label>
+      <p id="sHelp" class="muted small"></p>
+
+      <div class="dialog-actions">
+        <button type="button" id="sCancel" class="btn ghost">Cancel</button>
+        <button type="submit" id="sSave" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
