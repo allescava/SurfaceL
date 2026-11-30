@@ -9,7 +9,7 @@ One small Rust binary (~2 MB) serves the UI and talks to the AI provider. The sa
 - Live improvement while you type (debounced)
 - Target language (or keep the input language; other languages get translated)
 - Styles (Simple, Business, Academic, Casual) and tones (Enthusiastic, Friendly, Confident, Diplomatic)
-- "Show changes" toggle (insertions highlighted, deletions struck through) and a change count
+- "Show changes" toggle (changed words highlighted) and a change count
 - Click any word in the result to get alternative words **and** rephrasings of the whole sentence
 - Accept all (copy the result into your text), undo, copy to clipboard, clear, 10,000-character counter
 - Settings (provider / key / model) are stored only in the browser's localStorage
