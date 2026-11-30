@@ -6,13 +6,17 @@ One small Rust binary (~2 MB) serves the UI and talks to the AI provider. The sa
 
 ## Features
 
+Layout modelled on the DeepL Write page: language bar, input and output cards, and an "Editing tools" sidebar.
+
 - Live improvement while you type (debounced)
-- Target language (or keep the input language; other languages get translated)
-- Styles (Simple, Business, Academic, Casual) and tones (Enthusiastic, Friendly, Confident, Diplomatic)
-- "Show changes" toggle (changed words highlighted) and a change count
-- Click any word in the result to get alternative words **and** rephrasings of the whole sentence
-- Accept all (copy the result into your text), undo, copy to clipboard, clear, 10,000-character counter
-- Settings (provider / key / model) are stored only in the browser's localStorage
+- Language picker with search (Detect language keeps the input language; picking another translates into it)
+- **Corrections only**: fix spelling, grammar and punctuation without rephrasing
+- **Styles** dialog with Style (Simple, Business, Academic, Casual) or Tone (Enthusiastic, Friendly, Confident, Diplomatic), plus Reset
+- Changed words in green; **Show changes** also shows deleted text struck through
+- Click any word in the result for alternative words and rephrasings of the sentence
+- **Style rules** (your own instructions) and **Terms** (words/phrases that are never edited)
+- Listen (text-to-speech), undo, clear, copy, "use improved text", 10,000-character counter, collapsible sidebar
+- All settings (provider, key, model, terms, rules) are stored only in the browser's localStorage
 
 ## Run
 

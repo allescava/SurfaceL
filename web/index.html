@@ -5,121 +5,227 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inkwell Write</title>
   <link rel="stylesheet" href="/style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2b46'/%3E%3Cpath d='M10 22l8-12 4 3-8 12-5 1z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7-12-7V9z' fill='%230f2b46'/%3E%3Cpath d='M11 21l7-10 3 2-7 10-4 1z' fill='%23fff'/%3E%3C/svg%3E">
 </head>
 <body>
+  <!-- ============ Header ============ -->
   <header class="topbar">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M10 22l8-12 4 3-8 12-5 1z" fill="#fff"/></svg>
+    <a class="brand" href="/">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="currentColor"/><path d="M11 21l7-10 3 2-7 10-4 1z" fill="#fff"/></svg>
       <span class="brand-name">Inkwell</span>
-    </div>
-    <nav class="tabs">
-      <span class="tab active">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5-4-4L4 16v4zm13.7-13.7 1.4-1.4a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4l-1.4 1.4-3-3z" fill="currentColor"/></svg>
-        Write
-      </span>
-    </nav>
+    </a>
     <div class="top-actions">
-      <span id="modelBadge" class="model-badge" hidden></span>
-      <button id="openSettings" class="icon-btn" title="AI settings" aria-label="AI settings">
-        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.8a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.8c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5L19.4 13zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+      <button id="aiBtn" class="ai-btn" title="AI model settings">
+        <span class="ai-dot" id="aiDot"></span>
+        <span id="aiLabel">Connect AI model</span>
       </button>
     </div>
   </header>
 
   <main class="page">
-    <section class="card">
-      <div class="toolbar">
-        <div class="toolbar-half left">
-          <span class="pane-title">Your text</span>
-        </div>
-        <div class="toolbar-half right">
-          <div class="dropdown" id="langDropdown">
-            <button class="dd-btn" id="langBtn" aria-haspopup="listbox">
-              <span id="langLabel">Detect language</span>
-              <svg class="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-            </button>
-            <div class="dd-menu" id="langMenu" role="listbox"></div>
-          </div>
-          <div class="dropdown" id="styleDropdown">
-            <button class="dd-btn" id="styleBtn" aria-haspopup="listbox">
-              <svg class="ico" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h14v3h-2V6h-4v12h2v2H9v-2h2V6H7v1H5z"/></svg>
-              <span id="styleLabel">Styles &amp; tones</span>
-              <svg class="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-            </button>
-            <div class="dd-menu wide" id="styleMenu" role="listbox"></div>
-          </div>
-          <label class="switch" title="Highlight what changed">
-            <input type="checkbox" id="showChanges" checked>
-            <span class="slider"></span>
-            <span class="switch-label">Show changes</span>
-          </label>
-        </div>
-      </div>
+    <!-- ============ Product tabs ============ -->
+    <nav class="tabs">
+      <button class="tab active" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15.5 8.5m-2-2 4 4M14 4l.6 1.4L16 6l-1.4.6L14 8l-.6-1.4L12 6l1.4-.6zm5 5 .5 1 1 .5-1 .5-.5 1-.5-1-1-.5 1-.5zM7 3l.5 1 1 .5-1 .5L7 6l-.5-1-1-.5 1-.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Inkwell Write
+      </button>
+    </nav>
 
-      <div class="panes">
-        <div class="pane input-pane">
-          <textarea id="input" spellcheck="false" placeholder="Type or paste text to see ideas for improvement." maxlength="10000"></textarea>
-          <button id="clearBtn" class="icon-btn clear" title="Delete text" aria-label="Delete text" hidden>
-            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+    <div class="workspace" id="workspace">
+      <div class="editor">
+        <!-- ============ Language bar ============ -->
+        <div class="langbar" id="langbar">
+          <button id="langBtn" class="lang-btn" type="button" aria-haspopup="dialog">
+            <span id="langLabel">Detect language</span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <div class="pane-footer">
-            <div class="foot-left">
-              <button id="undoBtn" class="icon-btn small" title="Undo" aria-label="Undo" disabled>
-                <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <div id="langPanel" class="lang-panel" hidden>
+            <div class="lp-head">
+              <span>Select language</span>
+              <button id="langClose" class="icon-btn sm" type="button" aria-label="Close">
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </button>
             </div>
-            <span id="counter" class="counter">0 / 10,000</span>
+            <label class="lp-search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input id="langSearch" type="text" placeholder="Search languages" autocomplete="off">
+            </label>
+            <div id="langList" class="lp-list"></div>
           </div>
         </div>
 
-        <div class="pane output-pane">
-          <div id="output" class="output" aria-live="polite"></div>
-          <div id="empty" class="empty">
-            <div class="empty-inner">
-              <p id="emptyText">Improved text will appear here.</p>
-              <button id="setupBtn" class="btn primary" hidden>Connect your AI model</button>
-            </div>
-          </div>
-          <div id="loading" class="loading" hidden><span></span><span></span><span></span></div>
-          <div class="pane-footer">
-            <div class="foot-left">
-              <span id="changes" class="changes"></span>
-            </div>
-            <div class="foot-right">
-              <button id="acceptBtn" class="btn ghost" title="Replace your text with the improved version" disabled>
-                <svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                Accept all
-              </button>
-              <button id="copyBtn" class="icon-btn" title="Copy to clipboard" aria-label="Copy to clipboard" disabled>
-                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <!-- ============ Text cards ============ -->
+        <div class="panes">
+          <section class="card input-card" id="inputCard">
+            <div class="input-wrap">
+              <textarea id="input" spellcheck="false" maxlength="10000" aria-label="Your text"></textarea>
+              <div id="placeholder" class="placeholder" aria-hidden="true">
+                <div class="ph-main">Type or paste text to see ideas for improvement.</div>
+                <div class="ph-sub">Click any word for alternatives or to rephrase a sentence.</div>
+              </div>
+              <button id="clearBtn" class="icon-btn clear" type="button" title="Delete text" aria-label="Delete text" hidden>
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </button>
             </div>
-          </div>
+            <div class="card-foot">
+              <div class="foot-group">
+                <button id="speakIn" class="icon-btn" type="button" title="Listen" aria-label="Listen" disabled>
+                  <svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+                <button id="undoBtn" class="icon-btn" type="button" title="Undo" aria-label="Undo" disabled>
+                  <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+              <span id="counter" class="counter"></span>
+            </div>
+          </section>
+
+          <section class="card output-card">
+            <div class="output-wrap">
+              <div id="output" class="output" aria-live="polite"></div>
+              <div id="empty" class="empty" hidden>
+                <p id="emptyText"></p>
+                <button id="setupBtn" class="btn primary" type="button">Connect AI model</button>
+              </div>
+              <div id="loading" class="loading" hidden><span></span><span></span><span></span></div>
+            </div>
+            <div class="card-foot">
+              <div class="foot-group">
+                <button id="speakOut" class="icon-btn" type="button" title="Listen" aria-label="Listen" disabled>
+                  <svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+                <span id="changes" class="changes"></span>
+              </div>
+              <div class="foot-group">
+                <button id="acceptBtn" class="icon-btn" type="button" title="Use improved text" aria-label="Use improved text" disabled>
+                  <svg viewBox="0 0 24 24"><path d="M15 6 9 12l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 4v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+                <button id="copyBtn" class="icon-btn" type="button" title="Copy" aria-label="Copy" disabled>
+                  <svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 5.5V5a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 5v8A1.5 1.5 0 0 0 6 14.5h.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                </button>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
-    </section>
-    <p class="hint">Click any word in the improved text to see alternatives.</p>
+
+      <!-- ============ Sidebar ============ -->
+      <aside class="sidebar" id="sidebar">
+        <button id="collapseBtn" class="icon-btn sm" type="button" title="Collapse panel" aria-label="Collapse panel">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 4v16M13 10l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="sb-body">
+          <div class="sb-label">Editing tools</div>
+          <label class="sb-row" title="Only fix spelling, grammar and punctuation">
+            <svg class="sb-ico" viewBox="0 0 24 24"><path d="M4 17 9 5l5 12M5.8 13h6.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m14 17 2.5 2.5L21 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="sb-text">Corrections only</span>
+            <input type="checkbox" id="corrOnly" class="toggle">
+          </label>
+          <button class="sb-row" id="stylesBtn" type="button">
+            <svg class="sb-ico" viewBox="0 0 24 24"><path d="M5 5h10M10 5v12M7 17h6M15 11h5M17.5 11v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".0"/></svg>
+            <span class="sb-text">Styles</span>
+            <span class="sb-val" id="styleVal">None set</span>
+            <svg class="sb-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <label class="sb-row" id="showChangesRow" title="Show deleted text too">
+            <svg class="sb-ico" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span class="sb-text">Show changes</span>
+            <input type="checkbox" id="showChanges" class="toggle">
+          </label>
+
+          <div class="sb-label">Customizations</div>
+          <button class="sb-row" id="rulesBtn" type="button">
+            <svg class="sb-ico" viewBox="0 0 24 24"><path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="sb-text">Style rules</span>
+            <span class="sb-badge" id="rulesBadge" hidden>On</span>
+          </button>
+          <button class="sb-row" id="termsBtn" type="button">
+            <svg class="sb-ico" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span class="sb-text">Terms</span>
+            <span class="sb-badge" id="termsBadge" hidden></span>
+          </button>
+        </div>
+      </aside>
+    </div>
   </main>
 
-  <!-- Alternatives popover -->
+  <!-- ============ Alternatives popover ============ -->
   <div id="popover" class="popover" hidden>
-    <div class="pop-section">
-      <div class="pop-title">Alternatives</div>
+    <div id="popWordsSec">
       <div id="popWords" class="pop-list"></div>
     </div>
-    <div class="pop-section">
-      <div class="pop-title">Rephrase sentence</div>
-      <div id="popSentences" class="pop-list"></div>
-    </div>
+    <div class="pop-sep"></div>
+    <div class="pop-title">Rephrase sentence</div>
+    <div id="popSentences" class="pop-list"></div>
   </div>
 
-  <!-- Settings dialog -->
-  <dialog id="settings" class="settings">
-    <form method="dialog" id="settingsForm">
-      <h2>Connect your AI model</h2>
-      <p class="muted">Your API key is stored only in this browser and is sent with each request to the AI provider you choose.</p>
+  <!-- ============ Styles dialog ============ -->
+  <dialog id="stylesModal" class="modal">
+    <div class="m-head">
+      <span class="m-title">Styles</span>
+      <button class="icon-btn sm" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="seg">
+      <button class="seg-card" type="button" data-kind="style">
+        <span class="radio"></span>
+        <span><b>Style</b><small id="segStyle">None</small></span>
+      </button>
+      <button class="seg-card" type="button" data-kind="tone">
+        <span class="radio"></span>
+        <span><b>Tone</b><small id="segTone">None</small></span>
+      </button>
+    </div>
+    <p class="m-sub" id="stylesSub"></p>
+    <div id="stylesList" class="opt-list"></div>
+    <button id="stylesReset" class="btn block" type="button">Reset</button>
+  </dialog>
 
+  <!-- ============ Terms dialog ============ -->
+  <dialog id="termsModal" class="modal">
+    <div class="m-head">
+      <span class="m-title">Terms</span>
+      <button class="icon-btn sm" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="m-lead">Add a word or phrase to this list to ensure that it's never edited</p>
+    <form id="termForm" class="term-form">
+      <input id="termInput" type="text" placeholder="Type word or phrase" autocomplete="off" maxlength="100">
+      <button id="termAdd" class="btn" type="submit" disabled>Add</button>
+    </form>
+    <div class="m-divider"></div>
+    <div id="termList" class="term-list"></div>
+    <p id="termEmpty" class="m-empty">Any word or phrase on this list will not be changed or removed in texts improved by Inkwell. Terms are case-sensitive.</p>
+  </dialog>
+
+  <!-- ============ Style rules dialog ============ -->
+  <dialog id="rulesModal" class="modal">
+    <div class="m-head">
+      <span class="m-title">Style rules</span>
+      <button class="icon-btn sm" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="m-lead">Rules the AI always follows when improving your text, one per line.</p>
+    <textarea id="rulesInput" class="rules-input" maxlength="2000" placeholder="Use the Oxford comma&#10;Write numbers below ten as words&#10;Avoid exclamation marks"></textarea>
+    <div class="m-actions">
+      <button id="rulesClear" class="btn" type="button">Clear</button>
+      <button id="rulesSave" class="btn primary" type="button">Save</button>
+    </div>
+  </dialog>
+
+  <!-- ============ AI settings dialog ============ -->
+  <dialog id="settings" class="modal">
+    <form method="dialog" id="settingsForm">
+      <div class="m-head">
+        <span class="m-title">Connect your AI model</span>
+        <button class="icon-btn sm" type="button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="m-lead muted">Your API key is stored only in this browser and is sent with each request to the AI provider you choose.</p>
       <label class="field">
         <span>Provider</span>
         <select id="sProvider"></select>
@@ -132,7 +238,7 @@
         <span>API key</span>
         <div class="key-row">
           <input id="sKey" type="password" autocomplete="off" placeholder="Paste your API key">
-          <button type="button" id="sKeyToggle" class="btn ghost small">Show</button>
+          <button type="button" id="sKeyToggle" class="btn">Show</button>
         </div>
       </label>
       <label class="field">
@@ -141,10 +247,9 @@
         <datalist id="sModelList"></datalist>
       </label>
       <p id="sHelp" class="muted small"></p>
-
-      <div class="dialog-actions">
-        <button type="button" id="sCancel" class="btn ghost">Cancel</button>
-        <button type="submit" id="sSave" class="btn primary">Save</button>
+      <div class="m-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
       </div>
     </form>
   </dialog>
