@@ -2,7 +2,7 @@
 
 A lightweight AI writing assistant: type or paste text on the left, and get an improved version on the right with the changes highlighted. It uses **your own AI API key** (Anthropic Claude, OpenAI, OpenRouter, OpenCode Zen, Ollama, or any OpenAI-compatible endpoint).
 
-One small Rust binary (~2 MB) serves the UI and talks to the AI provider. The same code runs as a **web server** or a **native desktop app**.
+One small Rust binary (~2 MB) serves the UI and talks to the AI provider. The UI is a React + TypeScript app that is bundled and embedded into the binary at compile time. The same code runs as a **web server** or a **native desktop app**.
 
 ## Features
 
@@ -20,13 +20,20 @@ Layout modelled on the DeepL Write page: language bar, input and output cards, a
 
 ## Run
 
+Requirements: Rust and Node.js (only to build the frontend; nothing Node-related runs at runtime).
+
 ```bash
+npm install          # once: React, TypeScript and esbuild
+
 # Web server on http://127.0.0.1:3000
 cargo run --release
 
 # Desktop app (native window, uses the system WebView)
 cargo run --release --features desktop
 ```
+
+`cargo build` type-checks (`tsc`) and bundles (`esbuild`) the frontend automatically through `build.rs`.
+Run `npm run check` for a quick type check while editing.
 
 Environment variables (web mode):
 
@@ -48,9 +55,29 @@ Works on any container host (Fly.io, Railway, Render, a VPS…). Put it behind H
 ## Structure
 
 ```
-src/main.rs   routes + desktop window (feature "desktop")
-src/llm.rs    prompts + Anthropic / OpenAI-compatible calls
-web/          index.html, style.css, app.js (embedded into the binary at compile time)
+build.rs                       runs tsc + esbuild during cargo build
+src/main.rs                    routes + desktop window (feature "desktop")
+src/llm.rs                     prompts + Anthropic / OpenAI-compatible calls
+web/index.html, web/style.css  page shell and styles (embedded)
+web/src/
+  main.tsx                     React entry point
+  App.tsx                      app state and wiring
+  config.ts, types.ts          languages, styles, providers, shared types
+  hooks/                       useImprove (live improvement), usePersistentState,
+                               useSpeech, useToast, useDismiss
+  lib/                         api client, word diff, text helpers, storage
+  components/
+    Header.tsx                 top bar + product tab
+    LanguageBar.tsx            language picker + "replace source" button
+    InputCard.tsx              your text
+    OutputCard.tsx             improved text with highlighted changes (editable)
+    AlternativesPopover.tsx    word alternatives + sentence rephrasings
+    Sidebar.tsx                editing tools + customizations
+    StylesDropdown.tsx         style / tone picker
+    SettingsDialog.tsx         provider, API key, model
+    TermsDialog.tsx            never-edit terms
+    RulesDialog.tsx            custom style rules
+    ui.tsx, icons.tsx          Toggle, IconButton, Modal, Toast, icons
 ```
 
 ## Notes on providers

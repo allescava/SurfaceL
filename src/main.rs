@@ -9,7 +9,8 @@ use axum::{
 
 const INDEX_HTML: &str = include_str!("../web/index.html");
 const STYLE_CSS: &str = include_str!("../web/style.css");
-const APP_JS: &str = include_str!("../web/app.js");
+// Built from web/src (React + TypeScript) by build.rs.
+const APP_JS: &str = include_str!(concat!(env!("OUT_DIR"), "/app.js"));
 
 /// The whole app: three embedded static files + two JSON endpoints.
 pub fn router() -> Router {

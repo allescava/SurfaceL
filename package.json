@@ -1,0 +1,20 @@
+{
+  "name": "surfacel",
+  "private": true,
+  "description": "Frontend for SurfaceL (React + TypeScript). `cargo build` runs the check and bundle steps via build.rs.",
+  "scripts": {
+    "check": "tsc",
+    "bundle": "esbuild web/src/main.tsx --bundle --minify --format=iife --target=es2020 --define:process.env.NODE_ENV=\\\"production\\\" --outfile=web/dist/app.js",
+    "build": "npm run check && npm run bundle"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

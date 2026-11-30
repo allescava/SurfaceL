@@ -1,7 +1,10 @@
-# Tiny image: static Rust binary on distroless.
+# Tiny image: static Rust binary (with the React app embedded) on distroless.
 FROM rust:1-alpine AS build
-RUN apk add --no-cache musl-dev
+RUN apk add --no-cache musl-dev nodejs npm
 WORKDIR /app
+# Frontend toolchain first, for better layer caching
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
 RUN cargo build --release
 
