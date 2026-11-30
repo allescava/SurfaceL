@@ -2,14 +2,14 @@
 //!   1. type-checks web/src with tsc
 //!   2. bundles web/src/main.tsx with esbuild into $OUT_DIR/app.js (embedded by src/main.rs)
 //!
-//! Needs `npm install` once (node_modules). Set SKIP_TSC=1 to skip the type check.
+//! Needs `pnpm install` once (node_modules). Set SKIP_TSC=1 to skip the type check.
 
 use std::{env, path::Path, process::Command};
 
 fn bin(name: &str) -> String {
     let p = if cfg!(windows) { format!("node_modules/.bin/{name}.cmd") } else { format!("node_modules/.bin/{name}") };
     if !Path::new(&p).exists() {
-        panic!("\n\n`{name}` not found. Run `npm install` once in the project folder, then build again.\n\n");
+        panic!("\n\n`{name}` not found. Run `pnpm install` once in the project folder, then build again.\n\n");
     }
     p
 }

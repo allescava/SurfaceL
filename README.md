@@ -20,10 +20,10 @@ Layout modelled on the DeepL Write page: language bar, input and output cards, a
 
 ## Run
 
-Requirements: Rust and Node.js (only to build the frontend; nothing Node-related runs at runtime).
+Requirements: Rust, Node.js and [pnpm](https://pnpm.io) (only to build the frontend; nothing Node-related runs at runtime).
 
 ```bash
-npm install          # once: React, TypeScript and esbuild
+pnpm install         # once: React, TypeScript and esbuild
 
 # Web server on http://127.0.0.1:3000
 cargo run --release
@@ -33,7 +33,7 @@ cargo run --release --features desktop
 ```
 
 `cargo build` type-checks (`tsc`) and bundles (`esbuild`) the frontend automatically through `build.rs`.
-Run `npm run check` for a quick type check while editing.
+Run `pnpm check` for a quick type check while editing.
 
 Environment variables (web mode):
 
