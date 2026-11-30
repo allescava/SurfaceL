@@ -66,12 +66,12 @@ const el = {
   output: $("#output"), empty: $("#empty"), emptyText: $("#emptyText"), setupBtn: $("#setupBtn"), loading: $("#loading"),
   counter: $("#counter"), clear: $("#clearBtn"), undo: $("#undoBtn"), speakIn: $("#speakIn"), speakOut: $("#speakOut"),
   accept: $("#acceptBtn"), copy: $("#copyBtn"), changes: $("#changes"),
-  langBtn: $("#langBtn"), langLabel: $("#langLabel"), langPanel: $("#langPanel"), langSearch: $("#langSearch"), langList: $("#langList"), langClose: $("#langClose"),
+  langBtn: $("#langBtn"), langLabel: $("#langLabel"), langPanel: $("#langPanel"), langSearch: $("#langSearch"), langList: $("#langList"), outFoot: $("#outFoot"),
   collapse: $("#collapseBtn"), corrOnly: $("#corrOnly"), stylesBtn: $("#stylesBtn"), styleVal: $("#styleVal"),
   showChanges: $("#showChanges"), showChangesRow: $("#showChangesRow"),
   rulesBtn: $("#rulesBtn"), rulesBadge: $("#rulesBadge"), termsBtn: $("#termsBtn"), termsBadge: $("#termsBadge"),
-  popover: $("#popover"), popWords: $("#popWords"), popWordsSec: $("#popWordsSec"), popSentences: $("#popSentences"),
-  stylesModal: $("#stylesModal"), stylesSub: $("#stylesSub"), stylesList: $("#stylesList"), stylesReset: $("#stylesReset"),
+  popover: $("#popover"), popWords: $("#popWords"), popSentences: $("#popSentences"),
+  stylesPop: $("#stylesPop"), stylesSub: $("#stylesSub"), stylesList: $("#stylesList"), stylesReset: $("#stylesReset"),
   segStyle: $("#segStyle"), segTone: $("#segTone"),
   termsModal: $("#termsModal"), termForm: $("#termForm"), termInput: $("#termInput"), termAdd: $("#termAdd"), termList: $("#termList"), termEmpty: $("#termEmpty"),
   rulesModal: $("#rulesModal"), rulesInput: $("#rulesInput"), rulesSave: $("#rulesSave"), rulesClear: $("#rulesClear"),
@@ -90,7 +90,7 @@ const state = {
   styleTab: "style",
   output: "", base: "", lastKey: "",
   reqId: 0, controller: null, timer: 0,
-  undo: [], altCache: new Map(), altReq: 0, activeTok: null,
+  undo: [], altCache: new Map(), altReq: 0, activeTok: null, editedOut: false,
 };
 
 function provider() {
@@ -167,8 +167,10 @@ function render() {
   out.classList.toggle("show-changes", el.showChanges.checked);
 
   const has = !!state.output;
-  el.copy.disabled = el.speakOut.disabled = !has;
-  el.accept.disabled = !has || state.output === el.input.value;
+  state.editedOut = false;
+  try { out.contentEditable = has ? "plaintext-only" : "false"; } catch { out.contentEditable = has ? "true" : "false"; }
+  el.outFoot.hidden = !has;
+  updateOutputButtons();
   el.showChanges.disabled = !has;
   el.showChangesRow.classList.toggle("disabled", !has);
 
@@ -199,6 +201,10 @@ function render() {
   el.changes.textContent = changes === 0 ? "No changes" : changes === 1 ? "1 change" : `${changes} changes`;
 }
 
+function updateOutputButtons() {
+  el.accept.disabled = !state.output || state.output === el.input.value;
+}
+
 function updateEmpty() {
   const configured = isConfigured();
   el.empty.hidden = configured;
@@ -208,6 +214,7 @@ function updateEmpty() {
 function showError(msg, status) {
   state.output = "";
   render();
+  el.output.contentEditable = "false";
   el.empty.hidden = true;
   const box = document.createElement("div");
   box.className = "error-box";
@@ -227,7 +234,8 @@ function updateInputUI() {
   el.counter.classList.toggle("over", n >= MAX_CHARS);
   el.clear.hidden = n === 0;
   el.placeholder.hidden = n > 0;
-  el.speakIn.disabled = n === 0;
+  el.speakIn.hidden = n === 0;
+  el.undo.hidden = state.undo.length === 0;
 }
 
 function toast(msg) {
@@ -392,6 +400,7 @@ function renderLangList() {
   }
   for (const [value, label] of items) {
     const b = Object.assign(document.createElement("button"), { type: "button", className: "lp-item" + (value === state.language ? " selected" : "") });
+    b.setAttribute("role", "option");
     b.appendChild(Object.assign(document.createElement("span"), { textContent: label }));
     b.onclick = () => { setLanguage(value); closeLangPanel(); };
     el.langList.appendChild(b);
@@ -402,11 +411,22 @@ function openLangPanel() {
   closePopover();
   el.langSearch.value = "";
   renderLangList();
+  closeStyles();
   el.langPanel.hidden = false;
-  el.langBtn.classList.add("open");
+  el.langBtn.setAttribute("aria-expanded", "true");
   el.langSearch.focus();
 }
-function closeLangPanel() { el.langPanel.hidden = true; el.langBtn.classList.remove("open"); }
+function closeLangPanel() { el.langPanel.hidden = true; el.langBtn.setAttribute("aria-expanded", "false"); }
+
+function moveLangFocus(dir) {
+  const items = [...el.langList.querySelectorAll(".lp-item")];
+  if (!items.length) return;
+  let i = items.findIndex((x) => x.classList.contains("kbd"));
+  items[i]?.classList.remove("kbd");
+  i = i < 0 ? (dir > 0 ? 0 : items.length - 1) : (i + dir + items.length) % items.length;
+  items[i].classList.add("kbd");
+  items[i].scrollIntoView({ block: "nearest" });
+}
 
 function setLanguage(v) {
   state.language = v;
@@ -423,6 +443,7 @@ function updateSidebar() {
   el.styleVal.textContent = state.corrOnly ? "Off" : state.style || "None set";
   el.stylesBtn.classList.toggle("has-value", styleActive);
   el.stylesBtn.classList.toggle("disabled", state.corrOnly);
+  el.stylesBtn.disabled = false;
   el.stylesBtn.title = state.corrOnly ? "Turn off “Corrections only” to use styles" : "";
   el.rulesBadge.hidden = !state.rules.trim();
   el.termsBadge.hidden = !state.terms.length;
@@ -443,10 +464,21 @@ function renderStylesModal() {
     span.textContent = name || "None";
     if (desc) span.appendChild(Object.assign(document.createElement("small"), { textContent: desc }));
     b.appendChild(span);
-    b.onclick = () => { setStyle(name); el.stylesModal.close(); };
+    b.setAttribute("role", "option");
+    b.onclick = () => { setStyle(name); closeStyles(); };
     el.stylesList.appendChild(b);
   }
 }
+
+function openStyles() {
+  closeLangPanel();
+  closePopover();
+  state.styleTab = state.style ? kindOf(state.style) : "style";
+  renderStylesModal();
+  el.stylesPop.hidden = false;
+  el.stylesBtn.setAttribute("aria-expanded", "true");
+}
+function closeStyles() { el.stylesPop.hidden = true; el.stylesBtn.setAttribute("aria-expanded", "false"); }
 
 function setStyle(v) {
   state.style = v;
@@ -561,7 +593,6 @@ function setInput(text) {
 function acceptAll() {
   if (!state.output) return;
   state.undo.push(el.input.value);
-  el.undo.disabled = false;
   setInput(state.output);
   state.base = state.output;
   state.lastKey = requestKey(state.output);
@@ -571,7 +602,6 @@ function acceptAll() {
 function undo() {
   if (!state.undo.length) return;
   setInput(state.undo.pop());
-  el.undo.disabled = state.undo.length === 0;
   runImprove();
 }
 
@@ -588,7 +618,7 @@ el.input.addEventListener("focus", () => el.inputCard.classList.add("focused"));
 el.input.addEventListener("blur", () => el.inputCard.classList.remove("focused"));
 
 el.clear.onclick = () => {
-  if (el.input.value) { state.undo.push(el.input.value); el.undo.disabled = false; }
+  if (el.input.value) state.undo.push(el.input.value);
   setInput("");
   runImprove();
   el.input.focus();
@@ -602,21 +632,36 @@ el.setupBtn.onclick = openSettings;
 el.aiBtn.onclick = openSettings;
 
 el.output.addEventListener("click", (e) => {
-  const tok = e.target.closest(".tok.word");
-  if (!tok || tok.classList.contains("del")) return;
-  e.stopPropagation();
+  if (!state.output) return;
+  // After manual edits, re-sync the highlighted tokens before looking up the clicked word.
+  if (state.editedOut) render();
+  const hit = document.elementFromPoint(e.clientX, e.clientY);
+  const tok = hit && hit.closest && hit.closest("#output .tok.word");
   closeLangPanel();
+  closeStyles();
+  if (!tok || tok.classList.contains("del")) { closePopover(); return; }
+  e.stopPropagation();
   openAlternatives(tok);
 });
+// Editing the improved text directly (like DeepL)
+el.output.addEventListener("input", () => {
+  state.output = el.output.innerText.replace(/\n$/, "");
+  state.editedOut = true;
+  closePopover();
+  updateOutputButtons();
+});
+el.output.addEventListener("blur", () => { if (state.editedOut) render(); });
+el.popover.addEventListener("mousedown", (e) => e.preventDefault()); // keep focus/selection
 el.popover.addEventListener("click", (e) => e.stopPropagation());
 
 // Language
 el.langBtn.onclick = (e) => { e.stopPropagation(); el.langPanel.hidden ? openLangPanel() : closeLangPanel(); };
-el.langClose.onclick = closeLangPanel;
 el.langPanel.addEventListener("click", (e) => e.stopPropagation());
 el.langSearch.addEventListener("input", renderLangList);
 el.langSearch.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") el.langList.querySelector(".lp-item")?.click();
+  if (e.key === "ArrowDown") { e.preventDefault(); moveLangFocus(1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); moveLangFocus(-1); }
+  else if (e.key === "Enter") (el.langList.querySelector(".lp-item.kbd") || el.langList.querySelector(".lp-item"))?.click();
 });
 
 // Sidebar
@@ -625,16 +670,16 @@ el.collapse.onclick = () => {
   el.collapse.title = c ? "Expand panel" : "Collapse panel";
   store.set("collapsed", c);
 };
-el.corrOnly.onchange = () => { state.corrOnly = el.corrOnly.checked; store.set("corrOnly", state.corrOnly); updateSidebar(); runImprove(); };
+el.corrOnly.onchange = () => { closeStyles(); state.corrOnly = el.corrOnly.checked; store.set("corrOnly", state.corrOnly); updateSidebar(); runImprove(); };
 el.showChanges.onchange = () => { store.set("showChanges", el.showChanges.checked); el.output.classList.toggle("show-changes", el.showChanges.checked); };
-el.stylesBtn.onclick = () => {
+el.stylesBtn.onclick = (e) => {
+  e.stopPropagation();
   if (state.corrOnly) { toast("Turn off “Corrections only” to use styles"); return; }
-  state.styleTab = state.style ? kindOf(state.style) : "style";
-  renderStylesModal();
-  el.stylesModal.showModal();
+  el.stylesPop.hidden ? openStyles() : closeStyles();
 };
+el.stylesPop.addEventListener("click", (e) => e.stopPropagation());
 document.querySelectorAll(".seg-card").forEach((c) => (c.onclick = () => { state.styleTab = c.dataset.kind; renderStylesModal(); }));
-el.stylesReset.onclick = () => { setStyle(""); el.stylesModal.close(); };
+el.stylesReset.onclick = () => { setStyle(""); closeStyles(); };
 
 el.termsBtn.onclick = () => { renderTerms(); el.termInput.value = ""; el.termAdd.disabled = true; el.termsModal.showModal(); el.termInput.focus(); };
 el.termInput.addEventListener("input", () => (el.termAdd.disabled = !el.termInput.value.trim()));
@@ -666,8 +711,8 @@ document.querySelectorAll("dialog").forEach((d) => {
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
 });
 
-document.addEventListener("click", () => { closeLangPanel(); closePopover(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeLangPanel(); closePopover(); } });
+document.addEventListener("click", () => { closeLangPanel(); closePopover(); closeStyles(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeLangPanel(); closePopover(); closeStyles(); } });
 window.addEventListener("resize", closePopover);
 
 /* ===================== Init ===================== */
