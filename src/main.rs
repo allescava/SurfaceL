@@ -29,7 +29,7 @@ async fn main() {
     let port = std::env::var("PORT").unwrap_or_else(|_| "3000".into());
     let addr = format!("{host}:{port}");
     let listener = tokio::net::TcpListener::bind(&addr).await.expect("cannot bind address");
-    println!("Inkwell running on http://{addr}");
+    println!("SurfaceL running on http://{addr}");
     axum::serve(listener, router()).await.expect("server error");
 }
 
@@ -68,7 +68,7 @@ mod desktop {
             use muda::{Menu, PredefinedMenuItem, Submenu};
             let menu = Menu::new();
             let app_menu = Submenu::with_items(
-                "Inkwell",
+                "SurfaceL",
                 true,
                 &[
                     &PredefinedMenuItem::about(None, None),
@@ -98,7 +98,7 @@ mod desktop {
         };
 
         let window = WindowBuilder::new()
-            .with_title("Inkwell")
+            .with_title("SurfaceL")
             .with_inner_size(LogicalSize::new(1280.0, 820.0))
             .build(&event_loop)
             .expect("window");

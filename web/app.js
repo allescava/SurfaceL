@@ -54,8 +54,9 @@ const PROVIDERS = {
 /* ===================== Storage (best effort) ===================== */
 
 const store = {
-  get(k, d) { try { const v = localStorage.getItem("inkwell." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("inkwell." + k, JSON.stringify(v)); } catch {} },
+  // Falls back to the old "inkwell." keys so saved settings survive the rename.
+  get(k, d) { try { const v = localStorage.getItem("surfacel." + k) ?? localStorage.getItem("inkwell." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("surfacel." + k, JSON.stringify(v)); } catch {} },
 };
 
 /* ===================== Elements & state ===================== */

@@ -1,4 +1,4 @@
-# Inkwell Write
+# SurfaceL Write
 
 A lightweight AI writing assistant: type or paste text on the left, and get an improved version on the right with the changes highlighted. It uses **your own AI API key** (Anthropic Claude, OpenAI, OpenRouter, OpenCode Zen, Ollama, or any OpenAI-compatible endpoint).
 
@@ -39,8 +39,8 @@ Environment variables (web mode):
 ## Deploy on the web
 
 ```bash
-docker build -t inkwell .
-docker run -p 8080:8080 inkwell
+docker build -t surfacel .
+docker run -p 8080:8080 surfacel
 ```
 
 Works on any container host (Fly.io, Railway, Render, a VPS…). Put it behind HTTPS, because API keys pass through the server on each request. The server never stores them.
